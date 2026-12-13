@@ -1,0 +1,23 @@
+services:
+
+  # Pihole local dns
+  pihole:
+    image: pihole/pihole:latest
+    container_name: pihole
+    restart: unless-stopped
+    networks:
+      - pihole   # own network: isolated from other stacks
+    environment:
+      FTLCONF_dns_upstreams: "8.8.8.8;8.8.4.4"
+      FTLCONF_dns_listeningMode: "all"   # Change: Docker image treats all requests not from docker network as non-local so this must be switched
+    ports:
+      - "53:53/tcp"
+      - "53:53/udp"
+      - "67:67/udp"
+      - "1010:80/tcp"
+      - "4443:443/tcp"
+    volumes:
+      - ./config:/etc/pihole
+
+networks:
+  pihole:

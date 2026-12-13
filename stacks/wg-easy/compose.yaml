@@ -1,0 +1,44 @@
+# Anything marked with "Change:" has been modified from upstream
+volumes:
+  etc_wireguard:
+
+services:
+  wg-easy:
+    environment:
+      #  Optional:
+      #  - PORT=51821
+      #  - HOST=0.0.0.0
+      - INSECURE=true # Change: web UI is served over plain HTTP in LAN
+
+    image: ghcr.io/wg-easy/wg-easy:15
+    container_name: wg-easy
+    networks:
+      wg:
+        ipv4_address: 10.42.42.42
+        ipv6_address: fdcc:ad94:bacf:61a3::2a
+    volumes:
+      - etc_wireguard:/etc/wireguard
+      # Change: /lib/modules mount removed (host kernel loads the wireguard module itself)
+    ports:
+      - "51820:51820/udp"
+      - "51821:51821/tcp"
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW # Change: instead of SYS_MODULE (no kernel module loading) due to principle of least privilege
+    sysctls:
+      - net.ipv4.ip_forward=1
+      - net.ipv4.conf.all.src_valid_mark=1
+      - net.ipv6.conf.all.disable_ipv6=0
+      - net.ipv6.conf.all.forwarding=1
+      - net.ipv6.conf.default.forwarding=1
+
+networks:
+  wg:
+    driver: bridge
+    enable_ipv6: true
+    ipam:
+      driver: default
+      config:
+        - subnet: 10.42.42.0/24
+        - subnet: fdcc:ad94:bacf:61a3::/64

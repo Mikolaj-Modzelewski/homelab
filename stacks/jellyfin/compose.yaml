@@ -1,0 +1,23 @@
+# Anything marked with "Change:" has been modified from upstream
+
+services:
+  jellyfin:
+    image: linuxserver/jellyfin:latest
+    container_name: jellyfin
+    restart: unless-stopped
+    networks:
+      - jellyfin # Change: own network, isolated from other stacks
+    environment:
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-100}
+      - TZ=${TZ:-Europe/Warsaw}
+    ports:
+      - "8096:8096"
+      - "8920:8920"
+    volumes:
+      - ./config:/config
+      - ${MOVIES_LOCATION:-/srv/Movies}:/Movies
+      - ${SHOWS_LOCATION:-/srv/Shows}:/Shows
+
+networks:
+  jellyfin:

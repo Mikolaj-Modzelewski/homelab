@@ -1,0 +1,22 @@
+services:
+  qbittorrent:
+    image: linuxserver/qbittorrent:latest
+    container_name: qbittorrent
+    restart: unless-stopped
+    networks:
+      - qbittorrent # Change: own network, isolated from other stacks
+    environment:
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-100}
+    ports:
+      - "8080:8080"
+      - "6881:6881"
+      - "6881:6881/udp"
+    volumes:
+      - ./config:/config
+      - ${DOWNLOADS_LOCATION:-/srv/Downloads}:/downloads
+      - ${MOVIES_LOCATION:-/srv/Movies}:/Movies
+      - ${SHOWS_LOCATION:-/srv/Shows}:/Shows
+
+networks:
+  qbittorrent:

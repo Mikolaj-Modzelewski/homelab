@@ -1,0 +1,24 @@
+# Homelab stack merged into one compose file
+#
+# Mounts: /srv/Movies and /srv/Shows shared by jellyfin and qbittorent for integration.
+# Qbittorent has additional /srv/Downloads mounted for miscellaneous files.
+# Immitch has /srv/Gallery mounted as default server
+#
+# Configs in ./stacks/<service>/config (mounted as volumes to corresponding containers)
+#
+# Each stack lives in its own file (original upstream compose + required changes).
+# Global variables in ./.env override defaults and the stacks' own .env files.
+
+name: homelab
+
+include:
+  # Jellyfin media system
+  - stacks/jellyfin/compose.yaml
+  # Qbittorrent torrent server
+  - stacks/qbittorrent/compose.yaml
+  # Pihole local dns
+  - stacks/pihole/compose.yaml
+  # Wg-easy vpn
+  - stacks/wg-easy/compose.yaml
+  # Immich photo / video backup and management system (uses stacks/immich/.env)
+  - stacks/immich/compose.yaml
